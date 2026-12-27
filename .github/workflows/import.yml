@@ -1,0 +1,59 @@
+name: Import PanoWeaver v12
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/import.yml]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Import public project files
+        shell: python
+        run: |
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          import re, subprocess
+          
+          files = "app.js benchmark.css benchmark.html benchmark.js gallery.css gallery.js index.html inter-license.txt inter.woff2 manrope-license.txt manrope.woff2 player.js style.css benchmark/geometry.js benchmark/harbor.svg gallery/data.js".split()
+          files += [f"benchmark/{i}-{j}.webp" for i in range(18) for j in range(2)]
+          files += [f"gallery/{i}-{k}.webp" for i in [114,243,264,284,286,303,404,472,579,606,614,650] for k in ("erp","gen","vc")]
+          for i in [109,204,236,284,31,383,404,472,504,569,595,604,751,813,908,970]:
+              files.append(f"gallery/r{i}-gen.webp")
+              if i in [236,284,31,472,504,569,751,813,970]:
+                  files.append(f"gallery/r{i}-base.webp")
+              if i in [109,204,236,383,404,595,604,908]:
+                  files.append(f"gallery/r{i}-vc.webp")
+          files += [f"gallery/t{i}{suffix}.webp" for i in [189,242,539] for suffix in [""]+[f"-{j}" for j in range(1,11)]]
+          files += [f"media/{i}-{j}.png" for i in range(5) for j in range(3)]
+          files += ["media/PanoWeaver-architecture.gif","media/architecture.mp4","media/architecture.png"]
+          files += [f"media/clip{i}.{ext}" for i in [149,235,3,6] for ext in ["mp4","webm"]]
+          files += [f"media/{name}{i}.{ext}" for name,n,ext in [("finish",8,"jpeg"),("focus",9,"png"),("train",5,"png")] for i in range(n)]
+          assert len(set(files)) == 202
+          
+          def fetch(name):
+              path = Path(name)
+              path.parent.mkdir(exist_ok=True)
+              url = "https://panoweaver-panocomp.asissaid.chatgpt.site/" + {"index.html":"","benchmark.html":"benchmark"}.get(name,name)
+              data = subprocess.check_output(["curl","-fsSL","--retry","3","--max-time","60",url])
+              if path.suffix in [".html",".js",".css",".txt"]:
+                  data = data.replace(b"\r\n",b"\n")
+              if path.suffix == ".html":
+                  data = re.sub(rb"<script>\(function\(\)\{function c\(\).*?</script>(?=</body>)",b"",data)
+              path.write_bytes(data)
+          
+          with ThreadPoolExecutor(6) as pool:
+              list(pool.map(fetch,files))
+          Path(".nojekyll").touch()
+      - name: Verify source tree and publish to main
+        run: |
+          git add .
+          git ls-files -s | grep -v '.github/' | sha256sum
+          git ls-files -s | grep -v '.github/' | sha256sum | grep -q '^59bfd2115412e83e0233eaf90a43dc76d950087941a7d2a95133b8b29d8f1661 '
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Import verified PanoWeaver website and PanoComp benchmark'
+          git push origin HEAD:main
