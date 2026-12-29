@@ -222,10 +222,6 @@ function bindChoices(group,selectItem){
     selectItem(i);
   });
 }
-bindChoices('#prompts',i=>{
-  $('#gen').src='media/focus'+(2*i)+'.png';
-  $('#vc').src='media/focus'+(2*i+1)+'.png';
-});
 function mark(){
   const links=all('nav:not([hidden]) a');
   const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<145).pop()||links[0];

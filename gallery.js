@@ -54,52 +54,26 @@
     window.scrollBy({top:anchor.getBoundingClientRect().top-top,behavior:'instant'});
   };
 
-  const matched=[
-    ...[6,4,2,0].map(i=>['media/finish'+i+'.jpeg','media/finish'+(i+1)+'.jpeg']),
-    ...[383,604,595,204,908,236,404,109].map(id=>[photo('r'+id,'vc'),photo('r'+id,'gen')])
-  ];
-  const pairStrip=$('#pairStrip');
-  let pairIndex=0;
-  function pickPair(i){
-    pairIndex=(i+matched.length)%matched.length;
-    $('#pairCount').textContent=(pairIndex+1)+' / '+matched.length;
-    all('#matched img').forEach((img,k)=>{
-      img.src=matched[pairIndex][k];
-      img.alt='Example '+(pairIndex+1);
-    });
-    all('#pairStrip button').forEach((b,k)=>b.setAttribute('aria-pressed',k===pairIndex));
+  for(let i=0;i<3;i++){
+    const row=document.createElement('div');
+    row.className='guided-row';
+    row.innerHTML=`<img loading="lazy" alt="Input panorama" src="media/4-0.png"><img loading="lazy" alt="Camera render" src="media/focus${2*i+1}.png"><img loading="lazy" alt="Generated view" src="media/focus${2*i}.png">`;
+    $('#guidedRows').append(row);
   }
-  matched.forEach(([,src],i)=>{
-    const b=document.createElement('button');
-    b.innerHTML='<img loading="lazy" alt="" src="'+src+'">';
-    b.setAttribute('aria-label','Example '+(i+1));
-    b.onclick=()=>pickPair(i);
-    pairStrip.append(b);
+  const matched=[
+    ...[383,604,595,204,908,236,404,109].map(id=>[photo('r'+id,'erp'),photo('r'+id,'vc'),photo('r'+id,'gen')])
+  ];
+  matched.forEach(([erp,before,after],i)=>{
+    const row=document.createElement('div');
+    row.className='retouch-row';
+    row.innerHTML=`<img loading="lazy" alt="Input panorama" src="${erp}"><img loading="lazy" alt="Camera render" src="${before}"><img loading="lazy" alt="Retouched image" src="${after}">`;
+    row.hidden=i>=4;
+    $('#retouchRows').append(row);
   });
-  $('#prevPair').onclick=()=>pickPair(pairIndex-1);
-  $('#nextPair').onclick=()=>pickPair(pairIndex+1);
-  pickPair(0);
-  pairStrip.addEventListener('keydown',e=>{
-    if(e.key!=='ArrowLeft' && e.key!=='ArrowRight')return;
-    const buttons=[...pairStrip.children];
-    const i=buttons.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1);
-    const next=buttons[(i+buttons.length)%buttons.length];
-    next.focus({preventScroll:true});
-    next.click();
-  });
-  const switches=all('#pairSwitch button');
-  bindChoices('#pairSwitch',i=>{
-    const src=all('#matched img')[i],target=$('#inspectPair img');
-    target.src=src.src;
-    target.alt=src.alt;
-  });
-  all('#matched button').forEach((b,i)=>b.onclick=()=>{
-    switches[i].click();
-    show('inspectPair',$('#pairCount').textContent);
-  });
-  modal.addEventListener('keydown',e=>{
-    if($('#inspectPair').hidden)return;
-    if(e.key==='ArrowLeft')switches[0].click();
-    if(e.key==='ArrowRight')switches[1].click();
-  });
+  $('#moreRetouch').onclick=()=>{
+    const btn=$('#moreRetouch'), expanded=btn.getAttribute('aria-expanded')!=='true';
+    all('#retouchRows .retouch-row').slice(4).forEach(row=>row.hidden=!expanded);
+    btn.setAttribute('aria-expanded',expanded);
+    btn.querySelector('span').textContent=expanded?'Show less':'Show more';
+  };
 }

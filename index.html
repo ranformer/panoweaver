@@ -5,9 +5,9 @@
 <title>PanoWeaver: Generative Virtual Camera for Panoramic Reframing</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23245af5' stroke-width='2.3'%3E%3Cellipse id='r' cx='20' cy='20' rx='18' ry='8'/%3E%3Cuse href='%23r' transform='rotate(32 20 20)'/%3E%3Cuse href='%23r' transform='rotate(-32 20 20)'/%3E%3Cuse href='%23r' transform='rotate(64 20 20)'/%3E%3C/svg%3E">
 <meta name="description" content="Explore how PanoWeaver jointly predicts a virtual camera and generates a perspective photograph from a panorama.">
-<link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="gallery.css?v=20"><script defer src="app.js?v=20"></script><script defer src="gallery/data.js?v=20"></script><script defer src="gallery.js?v=20"></script><script defer src="player.js"></script>
-<link rel="stylesheet" href="benchmark.css?v=17">
-<script defer src="benchmark/geometry.js"></script><script defer src="benchmark.js?v=17"></script>
+<link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="gallery.css?v=23"><script defer src="app.js?v=22"></script><script defer src="gallery/data.js?v=22"></script><script defer src="gallery.js?v=23"></script><script defer src="player.js"></script>
+<link rel="stylesheet" href="benchmark.css?v=19">
+<script defer src="benchmark/geometry.js"></script><script defer src="benchmark.js?v=19"></script>
 </head>
 <body id="overview">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -22,7 +22,7 @@
 <button aria-controls="paper" aria-pressed="true">PanoWeaver<span> Method</span></button>
 <button aria-controls="benchmark" aria-pressed="false">PanoComp<span> Benchmark</span></button>
 </div>
-<nav id="paperNav" aria-label="Project sections"><a href="#overview">Overview</a><a href="#guided">Image<span> Results</span></a><a href="#video">Video<span> Results</span></a><a href="#retouching">Retouching</a><a href="#method">Method</a></nav>
+<nav id="paperNav" aria-label="Project sections"><a href="#overview">Overview</a><a href="#guided">Image<span> Results</span></a><a href="#video">Video<span> Results</span></a><a href="#method">Method</a></nav>
 <nav id="benchmarkNav" aria-label="Benchmark sections" hidden><a href="#dataset-gallery">Gallery</a><a href="#statistics">Statistics</a><a href="#evaluation">Evaluation</a></nav>
 <div class="resources">
 <button class="outline" id="read"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H5V2zM14 2v6h5M9 12h6m-6 4h6"/></svg>Abstract</button></div>
@@ -54,12 +54,8 @@
 <div class="content">
 <section id="guided">
 <h2>Image results</h2>
-<div class="exampleBar">
-<h3>Guided reframing</h3>
-<div class="choices" id="prompts" role="group" aria-label="Choose a prompt"><button aria-pressed="true">Portrait</button><button>Close-up</button><button>Beach</button></div>
-</div>
-<div class="pair triple"><figure><img src="media/4-0.png" loading="lazy" alt="Panorama of a seaside café"><figcaption>Input panorama</figcaption></figure>
-<figure><img id="vc" loading="lazy" src="media/focus1.png" alt="Projected camera view"><figcaption>Camera render</figcaption></figure><figure><img id="gen" loading="lazy" src="media/focus0.png" alt="Generated photograph"><figcaption>Generated view</figcaption></figure></div>
+<div class="exampleBar"><h3>Guided reframing</h3></div>
+<div id="guidedRows"><div class="columns"><span>Input panorama</span><span>Camera render</span><span>Generated view</span></div></div>
 <div id="results">
 <div class="exampleBar"><h3>Autonomous reframing</h3><div class="key"><span>Predicted frame</span></div></div>
 <div id="gallery">
@@ -68,6 +64,11 @@
 <button id="moreScenes" class="outline" aria-expanded="false" aria-controls="gallery">
 <span>Show more</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 </button>
+</div>
+<div id="retouching">
+<div class="exampleBar"><h3>Retouching</h3></div>
+<div id="retouchRows"><div class="columns"><span>Input panorama</span><span>Camera render</span><span>Retouched image</span></div></div>
+<button id="moreRetouch" class="outline" aria-expanded="false" aria-controls="retouchRows"><span>Show more</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
 </section>
 <section id="video"><h2>Video results</h2>
@@ -86,17 +87,6 @@
 <source src="media/clip6.webm" type="video/webm">
 </video>
 </div>
-</section>
-<section id="retouching">
-<div class="scene-controls">
-<h2>Retouching</h2>
-<div><button id="prevPair" aria-label="Previous scene"><svg><use href="#arrow"/></svg></button><span id="pairCount" aria-live="polite"></span><button id="nextPair" aria-label="Next scene"><svg><use href="#arrow"/></svg></button></div>
-</div>
-<div id="matched" class="pair">
-<button><img loading="lazy" alt=""><span>Camera render</span><svg><use href="#expand"/></svg></button>
-<button><img loading="lazy" alt=""><span>Retouched image</span><svg><use href="#expand"/></svg></button>
-</div>
-<div id="pairStrip" role="group" aria-label="Choose a retouching example"></div>
 </section>
 <section id="method"><h2>Method</h2>
 <p>PanoWeaver refines the framing and the image together at each step.</p>
