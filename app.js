@@ -9,14 +9,14 @@ const horizontal=v=>2*Math.atan(ratio*Math.tan(v*rad/2))/rad;
 // Focal length in pixels at the optical axis of the 1024 x 576 output.
 const scaleY=()=>288/Math.tan(cam[3]*rad/2);
 const fields=[
-  ['Longitude','θ',-180,180],['Latitude','φ',-90,90],
-  ['Horiz. FoV','αₕ',horizontal(10),horizontal(150)],['Vert. FoV','αᵥ',10,150],
-  ['Focal Length','f',0,1],['Roll','ω',-180,180]
+  ['Longitude',-180,180],['Latitude',-90,90],
+  ['Horiz. FoV',horizontal(10),horizontal(150)],['Vert. FoV',10,150],
+  ['Focal Length',0,1],['Roll',-180,180]
 ];
 let scene=0, cam, pixels, drag, frame, timer;
-const sliders=fields.map(([name,sym,min,max],i)=>{
+const sliders=fields.map(([name,min,max],i)=>{
   const label=document.createElement('label');
-  label.innerHTML='<span>'+name+' <em>'+sym+'</em></span><output></output><input type="range" aria-label="'+name+'" min="'+min+'" max="'+max+'" step="0.01">';
+  label.innerHTML='<span>'+name+'</span><output></output><input type="range" aria-label="'+name+'" min="'+min+'" max="'+max+'" step="0.01">';
   $('#controls').append(label);
   const input=label.querySelector('input');
   input.oninput=()=>{
@@ -70,9 +70,8 @@ function projection(camera=cam){
     out[1]=(0.5-Math.asin(Math.max(-1,Math.min(1,sp*X+cp*Z)))/Math.PI)*1024;
   };
 }
-function outline(ray,target=grid,first=false){
+function outline(ray,target=grid){
   target.save();
-  if(first)target.setLineDash([24,16]);
   const p=[0,0];
   function line(axis,at){
     let x,y;
@@ -83,14 +82,13 @@ function outline(ray,target=grid,first=false){
       [x,y]=p;
     }
   }
-  for(const edge of first?[true]:[false,true]){
+  for(const edge of [false,true]){
     target.beginPath();
     for(const f of edge?[0,1]:[1/3,2/3]){line(true,f);line(false,f)}
     target.strokeStyle='rgba(0,0,0,.4)';target.lineWidth=edge?(target===grid?10:15):4;target.stroke();
-    target.strokeStyle=first?'#71f2ff':edge?'#ffb13e':'#ffffffa8';target.lineWidth=edge?(target===grid?6:9):2;target.stroke();
+    target.strokeStyle=edge?'#ffb13e':'#ffffffa8';target.lineWidth=edge?(target===grid?6:9):2;target.stroke();
   }
   target.restore();
-  if(first)return;
   ray(.5,.5,p);
   target.beginPath();target.arc(p[0],p[1],9,0,2*Math.PI);target.fillStyle='#ff9d23';target.fill();
   target.strokeStyle='white';target.lineWidth=4;target.stroke();
@@ -123,7 +121,6 @@ function draw(fast=false){
     s.previousElementSibling.textContent=value;
     s.setAttribute('aria-valuetext',value);
   });
-  $('#effective').textContent='Effective horizontal FoV: '+horizontal(cam[3]).toFixed(2)+'°.';
   clearTimeout(timer);
   cancelAnimationFrame(frame);
   frame=requestAnimationFrame(()=>render(fast));
@@ -251,6 +248,7 @@ for(const button of viewButtons)button.onclick=()=>{
   else location.hash=hash;
 };
 function syncView(){
+  if(location.hash==='#dataset-video')return location.replace('#video');
   const target=document.getElementById(location.hash.slice(1));
   const benchmark=$('#benchmark').contains(target);
   if(benchmark!==$('#paper').hidden){
@@ -260,7 +258,6 @@ function syncView(){
     for(const button of viewButtons)button.setAttribute('aria-pressed',!document.getElementById(button.getAttribute('aria-controls')).hidden);
     document.title=benchmark?'PanoComp Benchmark · PanoWeaver':paperTitle;
     $('#movie').pause();
-    $(benchmark?'#benchmarkPlayer':'#video').append($('#clipsPlayer'));
     if(!benchmark)setDivider($('#wipe input').valueAsNumber);
     (target||document.body).scrollIntoView({behavior:'instant'});
   }

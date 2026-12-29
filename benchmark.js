@@ -1,56 +1,26 @@
 (()=>{
-const collections=[[3,2,4,1,0,5],Array.from({length:12},(_,i)=>i+6)];
-const names=['Interior','Street corner','Mountain pass','Rocky coast','Temple courtyard','Badminton hall','Market stall','Bakery','Crosswalk','Boardwalk','Marine show','Wedding','Desert road','Floral kimono','River tubing','Woodland ride','Kayaking','Cycling'];
-const excerpts=[
- 'A bustling indoor market stall is filled with colorful merchandise…',
- 'This image captures the inviting interior of a cozy café or bakery,…',
- 'Two people stand on a bustling city street corner, surrounded by…',
- 'A long wooden boardwalk stretches along a rocky coastline, leading…',
- 'A lively marine animal show unfolds in front of a festive, theater-…',
- 'A bride and groom walk hand in hand down a grand hallway toward a…',
- 'A winding road cuts through a vast desert landscape, flanked by red…',
- 'A woman in a vibrant pink and white floral kimono stands centered on…',
- 'People are tubing down a turbulent river, riding inflatable tubes…',
- 'A rider in full gear navigates a forest trail on a snowmobile under a…',
- 'People are paddling canoes and kayaks down a serene, tree-lined river…',
- 'A cyclist wearing a helmet and a white shirt rides down a narrow…'
-];
-const bins=['Base training','Native · 1.0×','Native · 1.5×','Native · 2.0×','Native · 2.5×'];
-let collection=0, pos=0;
+const items=[3,2,4,1,0,5];
+const names=['Interior','Street corner','Mountain pass','Rocky coast','Temple courtyard','Badminton hall'];
+let pos=0;
 function showSample(next){
- const items=collections[collection];
  pos=(next+items.length)%items.length;
  const id=items[pos];
  $('#sceneTitle').textContent=names[id];
- $('#excerpt').hidden=id<6;
- if(id>=6)$('#excerpt').innerHTML='<b>Caption excerpt</b>“'+excerpts[id-6]+'”';
  $('#counter').textContent=String(pos+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
  $('#erp').src='benchmark/'+id+'-0.webp';
  $('#crop').src='benchmark/'+id+'-1.webp';
  $('#erp').alt=names[id]+' panorama';
  $('#crop').alt=names[id]+' selected view';
  $('#trace').setAttribute('d',footprints[id]||'');
- $('#tier').textContent=id<6?'':bins[id<10?0:1+Math.floor((id-10)/2)];
  all('#thumbs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pos));
 }
-function selectSet(index){
- collection=index;
- $('#images').classList.toggle('training',index===1);
- all('#sets button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
- $('#images').hidden=index===2;
- $('#dataset-video').hidden=index!==2;
- if(index===2)return;
- if(!$('#benchmark').hidden)$('#movie').pause();
- $('#boundary').hidden=!!index;
- $('#thumbs').replaceChildren(...collections[index].map((id,i)=>{
-  const btn=document.createElement('button');
-  btn.innerHTML='<img src="benchmark/'+id+'-0.webp" alt=""><span>'+names[id]+'</span>';
-  btn.onclick=()=>showSample(i);
-  return btn;
- }));
- showSample(0);
-}
-all('#sets button').forEach((b,i)=>b.onclick=()=>selectSet(i));
+items.forEach((id,i)=>{
+ const btn=document.createElement('button');
+ btn.innerHTML='<img src="benchmark/'+id+'-0.webp" alt=""><span>'+names[id]+'</span>';
+ btn.onclick=()=>showSample(i);
+ $('#thumbs').append(btn);
+});
+showSample(0);
 $('#prev').onclick=()=>showSample(pos-1);
 $('#next').onclick=()=>showSample(pos+1);
 $('#boundary').onclick=e=>{
@@ -73,7 +43,6 @@ for(const b of all('.views button'))b.onclick=()=>{
 };
 $('#lightbox .dismiss').onclick=()=>box.close();
 box.onclick=e=>{if(e.target===box)box.close()};
-selectSet(location.hash==='#dataset-video'?2:0);
 
 const sceneData=[['Indoor / enclosed',28.9],['Urban / streets',24.4],['Mountains / rocky',13.3],['Sports / recreation',8.7],['Stages / events',6],['Coasts / marine',5.3],['Rivers / lakes / wetlands',5],['Cultural / historic',4.8],['Snow / ice',4.3],['Parks / gardens',4.2],['Rural / grassland',4.1],['Forests / woodland',4],['Transport',1.7],['Deserts / dunes',.7]];
 $('#cues').innerHTML=sceneData.map(([name,p])=>`<div><span>${name}</span><i><em style="width:${p/30*100}%"></em></i><b>${p.toFixed(1)}%</b></div>`).join('');
@@ -97,65 +66,45 @@ const rad=Math.PI/180, half=Math.tan(50*rad), vertical=half*9/16;
 const points=[[149,241],[207,142],[270,250],[327,106],[416,84],[391,127],[416,201],[471,166]];
 const dot=(x,y,cls='')=>`<circle cx="${x}" cy="${y}" r="6" class="${cls}"/>`;
 $('#landmarks').innerHTML=points.map(([x,y])=>dot(x,y)).join('');
-// Oblique projection of a 16:9 plane. Zoom shrinks the footprint about its center.
+// Both 16:9 cameras face the same target, with centers in relative scene units.
 const tanH=Math.tan(40*rad),tanV=tanH*9/16;
 const fov=(t,zoom)=>2*Math.atan(t/zoom);
 function setField(rect,z){
  const w=640/z,h=360/z;
  for(const [key,value] of Object.entries({x:320-w/2,y:180-h/2,width:w,height:h}))rect.setAttribute(key,value);
 }
-function cameraDiagram(svg,label){
- svg.innerHTML=`
-  <defs>
-   <clipPath id="${svg.id}Field"><rect/></clipPath>
-   <clipPath id="${svg.id}LCD"><rect x="2" y="7" width="31" height="18"/></clipPath>
-  </defs>
-  <g transform="matrix(.2875 .065625 0 .494444 270 9)">
-   <image href="benchmark/harbor.svg" width="640" height="360" opacity=".22"/>
-   <image href="benchmark/harbor.svg" width="640" height="360" clip-path="url(#${svg.id}Field)"/>
-  </g>
-  <path d="M124 144L270 9 454 51 454 229 270 187 270 9M124 144L454 51M124 144L454 229M124 144L270 187"
-        stroke="#8096b8" stroke-dasharray="5 5" stroke-width="1.6"/>
-  <g stroke="currentColor" stroke-width="2.5">
-   <path class="frustum" fill="currentColor" fill-opacity=".13"/>
-   <path d="M124 144L362 119" stroke-dasharray="6 6" stroke-width="1.5"/>
-  </g>
-  <g transform="translate(124 144) rotate(-6)">
-   <path d="M-54 -20H-4Q9 0 -4 20H-54Z" fill="#273752"/>
-   <path d="M-48 -13H-6" stroke="#576c87" stroke-width="5"/>
-   <path d="M-14 -19Q-3 0 -14 19" stroke="currentColor" stroke-width="5"/>
-   <ellipse cx="-3" rx="7" ry="20" fill="#111f36"/>
-   <ellipse rx="4" ry="15" fill="currentColor"/>
-   <g class="body">
-    <path fill="#142038" d="M-48 -24H-23Q-9 0 -23 24H-48Z"/>
-    <path stroke="#526181" stroke-width="2" d="M-32 -22Q-21 0 -32 22M-37 -22Q-26 0 -37 22"/>
-    <path fill="#405473" d="M-92 -32L-71 -40L-17 -31L-38 -23Z"/>
-    <path fill="#24344e" d="M-38 -23L-17 -31V31L-38 40Z"/>
-    <path fill="#16253e" d="M-92 -32L-38 -23V40L-92 31Z"/>
-    <path fill="currentColor" d="M-92 -32L-38 -23L-17 -31V-24L-38 -16L-92 -25Z"/>
-    <path fill="#24344e" d="M-82 -33L-76 -46L-52 -42L-48 -28Z"/>
-    <path fill="#6883a1" d="M-74 -41L-58 -38" stroke="#8195af" stroke-width="4"/>
-    <ellipse cx="-34" cy="-34" rx="7" ry="3.5" fill="currentColor"/>
-    <g transform="matrix(1 .16 0 1 -87 -14)">
-     <rect width="35" height="34" rx="3" fill="#334660"/>
-     <g clip-path="url(#${svg.id}LCD)"><image class="display" href="benchmark/harbor.svg" x="2" y="7" width="31" height="18"/></g>
-    </g>
-    <circle cx="-45" cy="-7" r="3" fill="currentColor"/>
-    <circle cx="-45" cy="5" r="3" fill="#a9c1d9"/>
-   </g>
-  </g>`;
- const field=svg.querySelector('clipPath rect'),rays=svg.querySelector('.frustum'),body=svg.querySelector('.body'),display=svg.querySelector('.display');
- return z=>{
-  setField(field,z);
-  display.setAttribute('transform',`translate(17.5 16) scale(${z}) translate(-17.5 -16)`);
-  const [a,b,c,d]=[[-92,-110],[92,-68],[92,110],[-92,68]].map(([x,y])=>[362+x/z,119+y/z]);
-  rays.setAttribute('d',`M124 144L${a} ${b}Z M124 144L${b} ${c}Z M124 144L${c} ${d}Z M124 144L${d} ${a}Z`);
-  body.setAttribute('transform',`translate(${-32*(z-1)} 0)`);
-  label.textContent=`H ${(fov(tanH,z)/rad).toFixed(1)}° · V ${(fov(tanV,z)/rad).toFixed(1)}°`;
- };
+const depth=.44;
+const camera=(x,z)=>({x,depth,yaw:Math.atan2(x,depth),h:fov(tanH,z),v:fov(tanV,z)});
+const ref=camera(-.24,1);
+const angles=c=>(c.h/rad).toFixed(1)+'° × '+(c.v/rad).toFixed(1)+'°';
+$('#refFov').textContent=angles(ref);
+let renderHarbor;
+function updateCameras(){
+ const offset=$('#offset').valueAsNumber/100;
+ const out=camera(ref.x+offset,$('#lens').valueAsNumber/100);
+ $('#distance').value=offset.toFixed(2);
+ $('#offset').setAttribute('aria-valuetext',offset.toFixed(2)+' scene units');
+ $('#newFov').textContent=angles(out);
+ const terms=[out.yaw-ref.yaw,out.h-ref.h,out.v-ref.v,Math.PI/2*Math.min(1,offset)];
+ $('#viewScore').value=(terms.reduce((sum,t)=>sum+Math.max(0,Math.cos(t)),0)/4).toFixed(4);
+ if(renderHarbor)renderHarbor(out);
 }
-cameraDiagram($('#refCamera'),$('#refFov'))(1);
-const zoomCamera=cameraDiagram($('#outCamera'),$('#newFov'));
+const observeHarbor=new IntersectionObserver(async entries=>{
+ if(!entries.some(entry=>entry.isIntersecting))return;
+ observeHarbor.disconnect();
+ try{
+  const {createHarbor}=await import('./benchmark/harbor3d.js');
+  renderHarbor=createHarbor(ref);
+  updateCameras();
+  $('.cameras').removeAttribute('aria-busy');
+ }catch(error){
+  console.warn(error);
+  renderHarbor=null;
+  $('.cameras').hidden=true;
+  $('#noModel').hidden=false;
+ }
+},{rootMargin:'300px'});
+observeHarbor.observe($('.model'));
 function zoomHarbor(){
  const z=$('#lens').valueAsNumber/100;
  $('#magnification').value=z.toFixed(2)+'×';
@@ -164,10 +113,7 @@ function zoomHarbor(){
  const w=640/z,h=360/z,x0=320-w/2,y0=180-h/2;
  $('#shade').setAttribute('d',`M0 0H640V360H0Z M${x0} ${y0}h${w}v${h}h-${w}Z`);
  setField($('#lensFrame'),z);
- zoomCamera(z);
- // Center and rotation stay fixed, so both contribute 1.
- const similarity=t=>Math.cos(fov(t,1)-fov(t,z));
- $('#viewScore').value=((2+similarity(tanH)+similarity(tanV))/4).toFixed(4);
+ updateCameras();
  let total=0;
  $('#offsets').innerHTML=points.map(([x,y])=>{
   const dx=(x-320)*(z-1),dy=(y-180)*(z-1);
@@ -177,7 +123,8 @@ function zoomHarbor(){
  $('#pointScore').value=(total/points.length/Math.SQRT2).toFixed(4);
 }
 $('#lens').oninput=zoomHarbor;
-$('#resetLens').onclick=()=>{$('#lens').value=100;zoomHarbor()};
+$('#offset').oninput=updateCameras;
+$('#resetLens').onclick=()=>{$('#offset').value=0;$('#lens').value=100;zoomHarbor()};
 zoomHarbor();
 const rays=Array.from({length:16384},(_,j)=>{
  const z=1-2*(j+.5)/16384, r=Math.sqrt(1-z*z),t=j*Math.PI*(3-Math.sqrt(5));

@@ -1,63 +1,8 @@
 {
-  const play=$('#playSteps'), timeline=$('#timeline');
-  const footprint=$('#footprint').getContext('2d');
-  const runs=Object.entries(traces);
-  let sequence,step=9,tick;
-  function drawFrame(canvas,camera,initial){
+  function drawFrame(canvas,camera){
     canvas.clearRect(0,0,2048,1024);
-    if(initial)outline(projection(initial),canvas,true);
     outline(projection(camera),canvas);
   }
-  function pause(){
-    clearInterval(tick);
-    tick=null;
-    play.textContent=step===9?'▶ Play steps':'▶ Play';
-  }
-  function go(i){
-    step=i;
-    const [name,[id,cameras]]=sequence;
-    drawFrame(footprint,cameras[i],i?cameras[0]:null);
-    $('#estimate').src='gallery/t'+id+'-'+(i+1)+'.webp';
-    $('#estimate').alt=name+' at denoising step '+(i+1);
-    $('#stepLabel').textContent='Step '+(i+1)+' / 10';
-    all('#timeline button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-    if(i===9)pause();
-  }
-  function start(){
-    if(step===9)go(0);
-    play.textContent='Ⅱ Pause';
-    tick=setInterval(()=>{
-      if($('#estimate').complete && timeline.children[step+1].firstChild.complete)go(step+1);
-    },500);
-  }
-  play.onclick=()=>tick?pause():start();
-  for(const [name] of runs){
-    const b=document.createElement('button');
-    b.textContent=name;
-    $('#runs').append(b);
-  }
-  function run(index){
-    sequence=runs[index];
-    const [name,[id,cameras]]=sequence;
-    $('#iterationPano').src='gallery/t'+id+'.webp';
-    $('#iterationPano').alt=name+' panorama with predicted camera outline';
-    timeline.replaceChildren();
-    cameras.forEach((_,i)=>{
-      const b=document.createElement('button');
-      b.innerHTML='<img src="gallery/t'+id+'-'+(i+1)+'.webp" alt=""><span>'+(i+1)+'</span>';
-      b.setAttribute('aria-label','Step '+(i+1));
-      b.onclick=()=>{go(i);pause()};
-      timeline.append(b);
-    });
-    go(9);
-  }
-  bindChoices('#runs',run);
-  $('#runs button').setAttribute('aria-pressed','true');
-  run(0);
-  new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting && tick)go(9);
-  }).observe($('.process'));
-
   const items=Object.entries(examples);
   const photo=(id,kind)=>'gallery/'+id+'-'+kind+'.webp';
   let selected;
@@ -113,7 +58,7 @@
   const matched=[
     [236,'Motorcycle on the track'],[569,'At the café'],[970,'River rafting'],
     [31,'City football pitch'],[504,'Above the hillside'],[751,'Guitar practice'],
-    [284,'Powered paragliding'],[472,'At the playground'],[813,'Street interview']
+    [284,'Powered paragliding'],[813,'Street interview']
   ];
   const pairStrip=$('#pairStrip');
   let pairIndex=0;

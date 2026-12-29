@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PanoWeaver: Generative Virtual Camera for Panoramic Reframing</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23245af5' stroke-width='2.3'%3E%3Cellipse id='r' cx='20' cy='20' rx='18' ry='8'/%3E%3Cuse href='%23r' transform='rotate(32 20 20)'/%3E%3Cuse href='%23r' transform='rotate(-32 20 20)'/%3E%3Cuse href='%23r' transform='rotate(64 20 20)'/%3E%3C/svg%3E">
 <meta name="description" content="Explore how PanoWeaver jointly predicts a virtual camera and generates a perspective photograph from a panorama.">
-<link rel="stylesheet" href="style.css?v=12"><link rel="stylesheet" href="gallery.css?v=12"><script defer src="app.js?v=12"></script><script defer src="gallery/data.js?v=12"></script><script defer src="gallery.js?v=6"></script><script defer src="player.js"></script>
-<link rel="stylesheet" href="benchmark.css?v=12">
-<script defer src="benchmark/geometry.js"></script><script defer src="benchmark.js?v=12"></script>
+<link rel="stylesheet" href="style.css?v=15"><link rel="stylesheet" href="gallery.css?v=18"><script defer src="app.js?v=18"></script><script defer src="gallery/data.js?v=18"></script><script defer src="gallery.js?v=18"></script><script defer src="player.js"></script>
+<link rel="stylesheet" href="benchmark.css?v=17">
+<script defer src="benchmark/geometry.js"></script><script defer src="benchmark.js?v=17"></script>
 </head>
 <body id="overview">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -18,8 +19,8 @@
 <header><div class="wrap">
 <a class="brand" href="#overview" aria-label="PanoWeaver"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-32 20 20)"><ellipse cx="20" cy="20" rx="18" ry="8"/><ellipse cx="20" cy="20" rx="18" ry="8" transform="rotate(32 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="8" transform="rotate(64 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="8" transform="rotate(96 20 20)"/></g></svg><span>PanoWeaver</span></a>
 <div class="viewSwitch" role="group" aria-label="Page view">
-<button aria-controls="paper" aria-pressed="true">Paper</button>
-<button aria-controls="benchmark" aria-pressed="false">Benchmark</button>
+<button aria-controls="paper" aria-pressed="true">PanoWeaver<span> Method</span></button>
+<button aria-controls="benchmark" aria-pressed="false">PanoComp<span> Benchmark</span></button>
 </div>
 <nav id="paperNav" aria-label="Project sections"><a href="#overview">Overview</a><a href="#guided">Image<span> Results</span></a><a href="#video">Video<span> Results</span></a><a href="#retouching">Retouching</a><a href="#method">Method</a></nav>
 <nav id="benchmarkNav" aria-label="Benchmark sections" hidden><a href="#dataset-gallery">Gallery</a><a href="#statistics">Statistics</a><a href="#evaluation">Evaluation</a></nav>
@@ -35,7 +36,7 @@
 <div class="wrap">
 <div class="studio">
 <div class="left">
-<div class="bar"><b>Input panorama</b><span>ERP · 360° × 180°</span></div>
+<div class="bar"><b>360° panorama</b></div>
 <div id="pano" tabindex="0" role="group" aria-label="Full equirectangular panorama. Drag or use arrow keys to move the virtual camera.">
 <img id="original" alt="Full equirectangular panorama">
 <canvas id="grid" width="2048" height="1024"></canvas>
@@ -48,19 +49,19 @@
 <div id="controls"></div>
 </div></div>
 <div class="strip"><div id="scenes" role="group" aria-label="Choose a panorama"></div>
-<button id="compare" class="primary">Compare model outputs <svg><use href="#arrow"/></svg></button></div>
+<button id="compare" class="primary">Compare outputs <svg><use href="#arrow"/></svg></button></div>
 </div>
-<p class="wrap caption" id="explanation">Reset restores the model’s prediction. Focal length is measured at the center of a 1024 × 576 image. <span id="effective"></span></p>
 <div class="content">
 <section id="guided">
-<small>Image results</small>
-<h2>Guided reframing</h2>
-<p>One panorama, three compositions. Choose a prompt to see how the camera and the generated photograph respond.</p>
-<div class="choices" id="prompts"><button aria-pressed="true">The man in sunglasses</button><button>Zoom in on the man</button><button>The ocean and beach</button></div>
+<h2>Image results</h2>
+<div class="exampleBar">
+<h3>Guided reframing</h3>
+<div class="choices" id="prompts" role="group" aria-label="Choose a prompt"><button aria-pressed="true">Portrait</button><button>Close-up</button><button>Beach</button></div>
+</div>
 <div class="pair triple"><figure><img src="media/4-0.png" loading="lazy" alt="Panorama of a seaside café"><figcaption>Input panorama</figcaption></figure>
-<figure><img id="vc" loading="lazy" src="media/focus1.png" alt="Projected camera view"><figcaption>Virtual camera render</figcaption></figure><figure><img id="gen" loading="lazy" src="media/focus0.png" alt="Generated photograph"><figcaption>Generated view</figcaption></figure></div>
-<div id="results"><h3>Reframing gallery</h3>
-<p>In autonomous mode, PanoWeaver chooses the framing without a prompt. The orange outline shows where the camera looks. Select a row to see the details.</p>
+<figure><img id="vc" loading="lazy" src="media/focus1.png" alt="Projected camera view"><figcaption>Camera render</figcaption></figure><figure><img id="gen" loading="lazy" src="media/focus0.png" alt="Generated photograph"><figcaption>Generated view</figcaption></figure></div>
+<div id="results">
+<div class="exampleBar"><h3>Autonomous reframing</h3><div class="key"><span>Predicted frame</span></div></div>
 <div id="gallery">
 <div class="columns"><span>Input panorama</span><span>Camera render</span><span>Generated view</span></div>
 </div>
@@ -69,15 +70,16 @@
 </button>
 </div>
 </section>
-<section id="video"><small>Video results</small>
-<h2>Reframing in motion</h2>
-<p>Watch the camera follow the action. The orange outline tracks the predicted framing and the dashed cyan outline shows the human annotation.</p>
+<section id="video"><h2>Video results</h2>
 <div id="clipsPlayer">
+<div class="exampleBar">
 <div class="choices" id="clips" role="group" aria-label="Video examples">
 <button aria-pressed="true" data-clip="6">Shopping cart</button>
 <button aria-pressed="false" data-clip="3">Hallway turn</button>
 <button aria-pressed="false" data-clip="149">Riding the wake</button>
 <button aria-pressed="false" data-clip="235">Skydiving</button>
+</div>
+<div class="key"><span>Prediction</span><span>Human reference</span></div>
 </div>
 <video id="movie" loop muted playsinline controls preload="metadata" width="1680" height="1096" aria-label="Shopping cart. Synchronized panorama, annotated view, virtual camera render and generated video.">
 <source src="media/clip6.mp4" type="video/mp4">
@@ -86,9 +88,8 @@
 </div>
 </section>
 <section id="retouching">
-<small>Retouching</small>
-<h2>What changes after fine-tuning?</h2>
-<p>Each pair uses the same panorama, prompt and random seed. Both models predict their own framing, so composition can change along with color and lighting.</p>
+<h2>Retouching</h2>
+<p>Each model chooses its own framing for the same panorama and prompt.</p>
 <div class="scene-controls">
 <b id="pairName" aria-live="polite"></b>
 <div><button id="prevPair" aria-label="Previous scene"><svg><use href="#arrow"/></svg></button><span id="pairCount"></span><button id="nextPair" aria-label="Next scene"><svg><use href="#arrow"/></svg></button></div>
@@ -98,18 +99,15 @@
 <button><img loading="lazy" alt=""><span>After fine-tuning</span><svg><use href="#expand"/></svg></button>
 </div>
 <div id="pairStrip" role="group" aria-label="Compare generated photographs by scene"></div>
-<p class="note">We fine-tuned the image branch on photographs retouched with GPT Image 2 and kept the camera-specific weights frozen. Select either image to compare the details.</p>
-<div id="render-compare">
-<h3>Camera render and retouched image</h3>
-<p>Drag the divider to compare the fine-tuned model’s two outputs. The camera projects the original panorama on the left. The image branch generates the photograph on the right.</p>
+<div id="render-compare" role="group" aria-label="Compare camera render and retouched image">
 <div class="wipe-stage">
 <div id="wipe"><img src="media/finish6.jpeg" loading="lazy" alt="Virtual camera projection"><img src="media/finish7.jpeg" loading="lazy" alt="Generated retouched photograph"><span>Camera render</span><span>Retouched image</span><i>↔</i><input type="range" min="0" max="100" value="50" aria-label="Position of comparison divider"></div>
 <div id="finishes" role="group" aria-label="Choose a retouching example"></div>
 </div>
 </div>
 </section>
-<section id="method"><small>Method</small><h2>Learning where to look</h2>
-<p>A single camera token encodes viewing direction, roll, field of view and projection geometry. Through joint attention, the camera guides image generation and the emerging image helps the camera refine subject placement and scale.</p>
+<section id="method"><h2>Method</h2>
+<p>PanoWeaver refines the framing and the image together at each step.</p>
 <div id="architecture">
 <figure id="flow">
 <div class="flow-window">
@@ -129,91 +127,72 @@
 </figcaption>
 </figure>
 </div>
-<div id="iteration">
-<h3>How the camera and image evolve</h3>
-<p>Play all ten steps or select a thumbnail to see how the camera and image evolve together. The dashed outline marks the initial framing.</p>
-<div id="runs" class="choices" role="group" aria-label="Choose a denoising sequence"></div>
-<div class="process">
-<figure><div class="framed"><img id="iterationPano" fetchpriority="high" width="1600" height="800" alt=""><canvas id="footprint" width="2048" height="1024" aria-hidden="true"></canvas></div>
-<figcaption>Input panorama <span>ERP</span></figcaption></figure>
-<figure><img id="estimate" fetchpriority="high" width="1024" height="576" alt=""><figcaption>Generated view <span id="stepLabel"></span></figcaption></figure>
-</div>
-<div class="transport"><button id="playSteps" class="primary">Play steps</button>
-<div class="key"><span>Current frame</span><span>First frame</span></div></div>
-<div id="timeline" role="group" aria-label="Select a denoising step"></div>
-</div>
 </section>
 </div>
-<footer class="wrap">Code, model weights and data are planned for public release.<a href="#overview">Back to top ↑</a></footer>
+<footer class="wrap"><a href="#benchmark">PanoComp Benchmark →</a><a href="#overview">Back to top ↑</a></footer>
 </div>
 <div id="benchmark" class="wrap" hidden>
 <div class="intro">
-<div><small>Panoramic reframing benchmark</small><h1>Pano<span>Comp</span></h1>
-<p>Where would you point the camera? Explore how people frame a photograph or follow a subject in 360° video.</p></div>
+<div><h1>Pano<span>Comp</span></h1>
+<p>A benchmark for reframing 360° images and video.</p></div>
 <div class="counts"><div>Panoramas<strong>101,000</strong><span>100,000 train · 1,000 validation</span></div><div>Video clips<strong>5,250</strong><span>5,000 train · 250 evaluation</span></div></div>
 </div>
 <section id="dataset-gallery">
-<div class="sectionLine"><h2>Gallery</h2><div class="switch" id="sets" role="group" aria-label="Gallery collection"><button aria-pressed="true">Scenes <span>6</span></button><button aria-pressed="false">Training pairs <span>12</span></button><button aria-pressed="false">Video <span>4</span></button></div></div>
+<div class="sectionLine"><h2>Gallery</h2></div>
 <div id="images">
 <div class="views">
 <figure><button id="source" aria-label="Enlarge source panorama"><img id="erp" src="benchmark/3-0.webp" alt="Coastal panorama"><svg viewBox="0 0 1000 500" id="overlay" aria-hidden="true"><path id="trace"/><use href="#trace"/></svg></button><figcaption>360° panorama</figcaption></figure>
 <figure><button id="target" aria-label="Enlarge human-selected view"><img id="crop" src="benchmark/3-1.webp" alt="Selected coastal view"></button><figcaption>Human-selected view</figcaption></figure>
 </div>
-<div class="sceneLine"><div><h3 id="sceneTitle" aria-live="polite"></h3><button id="boundary" aria-pressed="true"><i></i>Show footprint</button><span id="tier"></span></div>
+<div class="sceneLine"><div><h3 id="sceneTitle" aria-live="polite"></h3><button id="boundary" aria-pressed="true"><i></i>Show footprint</button></div>
 <div class="arrows"><span id="counter"></span><button aria-label="Previous example" id="prev">←</button><button aria-label="Next example" id="next">→</button></div></div>
-<p id="excerpt" hidden></p>
 <div id="thumbs" role="group" aria-label="Select an example"></div>
 </div>
-<div id="dataset-video" hidden>
-
-<p>Follow the annotated camera (dashed cyan) and the predicted camera (solid orange) across the panorama. Each clip shows the two projections and the generated view in sync.</p>
-<div id="benchmarkPlayer"></div>
-<p class="note">The dashed cyan line follows the annotated camera. To fill gaps between keyframes, we unwrap longitude across the panorama seam and use the nearest annotated state for each unlabeled frame.</p></div>
-<div class="workflow"><div><small>01 / Collection</small><h3>Source panoramas</h3><p>We extracted 300,000 frames from YouTube 360° videos. After filtering for resolution, exposure, quality and safety, 101,000 panoramas remained.</p></div>
-<div><small>02 / Annotation</small><h3>Human framing</h3><p>Annotators choose a view and record longitude, latitude, roll, horizontal and vertical fields of view, and projection length. For video they set keyframes and review the camera motion.</p></div>
-<div><small>03 / Captioning</small><h3>View descriptions</h3><p>A vision–language model checks the rendered image for quality. Qwen3-VL-8B-Instruct then describes the selected view using a 640-pixel-wide render.</p></div></div>
 </section>
 <section id="statistics">
-<small>PanoComp-100K &nbsp; / &nbsp; Appendix A</small><h2>Inside the training set</h2>
-<p>These distributions cover 100,000 training panoramas. The 1,000 validation examples are excluded.</p>
+<div class="sectionLine"><h2>Statistics</h2><small>PanoComp-100K</small></div>
 <div class="stats">
-<article><h3>Scene cues</h3><p>Share of captions containing each group of keywords.</p><div id="cues"></div><p class="fine">Groups can overlap. 17.0% of captions match none of the 14 groups.</p></article>
-<div class="charts"><article><h3>Panorama resolution</h3><p>Source width × height in pixels. Other includes 26 resolutions.</p><div id="resolution"></div></article>
-<div class="hist"><article><h3>Field of view</h3><p>Horizontal · median 105°</p><div id="fov"></div></article>
-<article><h3>Caption length</h3><p>Words per selected view</p><div id="words"></div></article></div></div>
+<article><h3>Scene keywords</h3><p>Share of captions by category. Groups can overlap.</p><div id="cues"></div></article>
+<div class="charts"><article><h3>Panorama resolution</h3><p>Width × height in pixels</p><div id="resolution"></div></article>
+<div class="hist"><article><h3>Horizontal FoV</h3><p>Median 105°</p><div id="fov"></div></article>
+<article><h3>Caption length</h3><p>Words per caption</p><div id="words"></div></article></div></div>
 </div>
-<div class="tierBlock"><h3>Native multi-resolution training</h3><p>In the second training stage, each of the 11,744 pairs is assigned to one output size based on the source pixels available within the selected view.</p>
+<div class="tierBlock"><h3>Training resolutions</h3><p>11,744 pairs</p>
 <div class="stack" aria-hidden="true"></div><div id="tiers"></div></div>
 </section>
 <section id="evaluation">
-<small>PanoComp-Eval &nbsp; / &nbsp; Appendix D</small><h2>How framing is scored</h2>
-<p>We score the camera render and the generated image separately against the same human reference.</p>
+<div class="sectionLine" id="protocol"><h2>Evaluation</h2><small id="exampleNote">Illustrative scores</small></div>
 <div class="scorePair">
 <article>
-<h3>VGGT ↑ · Viewpoint agreement <output for="lens" id="viewScore" aria-label="Illustrative viewpoint agreement"></output></h3>
-<p>VGGT-1B estimates both cameras together. We average four similarities for rotation, camera center, and horizontal and vertical field of view. Drag the slider to narrow the orange viewing frustum while keeping the camera position and direction fixed.</p>
-<div class="harbor cameras">
-<figure>
-<figcaption>Reference camera <span id="refFov"></span></figcaption>
-<svg id="refCamera" viewBox="0 0 480 240" role="img" aria-label="The blue reference camera covers the whole harbor."></svg>
-</figure>
-<figure>
-<figcaption>Output camera <span id="newFov"></span></figcaption>
-<svg id="outCamera" viewBox="0 0 480 240" role="img" aria-label="The orange camera sees the region inside its frustum. Dashed lines show the full reference field."></svg>
-</figure>
+<h3>VGGT ↑ · Viewpoint agreement <output for="lens offset" id="viewScore" aria-label="Illustrative viewpoint agreement"></output></h3>
+<p>Match the blue camera’s position, orientation and field of view.</p>
+<div class="cameras" aria-busy="true">
+<div class="model">
+<canvas id="harbor3d" tabindex="0" role="group" aria-label="3D harbor with a blue reference camera and an orange output camera. Drag or use arrow keys to orbit. Press Home to reset the view."></canvas>
+<span id="refTag">Ref</span><span id="outTag">Output</span>
+<div class="orbitHint"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 6c4 1 6 3 6 6s-4 6-10 6S2 15 2 12s2-5 7-6m-4-2 4 2-2 4"/></svg>Drag to rotate</div>
+<button id="homeView">Reset view</button>
 </div>
+<figure><figcaption><b class="startPoint">Reference</b><span id="refFov"></span></figcaption>
+<canvas id="refCamera" width="640" height="360" role="img" aria-label="Reference camera view of the harbor"></canvas></figure>
+<figure><figcaption><b class="endPoint">Output</b><span id="newFov"></span></figcaption>
+<canvas id="outCamera" width="640" height="360" role="img" aria-label="Output camera view of the same harbor"></canvas></figure>
+</div>
+<p id="noModel" class="fine" hidden>The 3D view requires WebGL 2. The sliders still update the example scores.</p>
 </article>
 <div class="zoomBar">
+<label for="offset">Camera offset <output id="distance" for="offset"></output></label>
+<input id="offset" type="range" min="0" max="70" value="48" aria-describedby="exampleNote">
 <label for="lens">Zoom <output id="magnification" for="lens"></output></label>
 <input id="lens" type="range" min="100" max="160" value="135" aria-describedby="exampleNote">
 <button id="resetLens">Match reference</button>
 </div>
 <article>
 <h3>SIFT ↓ · Feature displacement <output for="lens" id="pointScore" aria-label="Illustrative feature displacement"></output></h3>
-<p>SIFT finds matching details in both images. After rejecting outliers, we average the normalized distance each match travels across the frame. Follow the <b class="startPoint">blue</b> dots to the <b class="endPoint">orange</b> dots as you zoom in.</p>
+<p>Zoom in to see how far matching points move.</p>
 <div class="harbor">
 <figure>
-<figcaption>Reference image <span>Original positions</span></figcaption>
+<figcaption class="startPoint">Reference</figcaption>
 <svg viewBox="0 0 640 360" role="img" aria-label="A sailboat beside a lighthouse. The dashed box marks the part of the reference seen in the output.">
 <image href="benchmark/harbor.svg" width="640" height="360"/>
 <path id="shade" fill="#0b254760" fill-rule="evenodd"/>
@@ -222,7 +201,7 @@
 </svg>
 </figure>
 <figure>
-<figcaption>Output image <span>Matched positions</span></figcaption>
+<figcaption class="endPoint">Output</figcaption>
 <svg viewBox="0 0 640 360" role="img" aria-label="Zoomed view. Lines connect the original blue points to their orange positions after zooming.">
 <image id="zoomed" href="benchmark/harbor.svg" width="640" height="360"/>
 <g id="offsets"></g>
@@ -231,30 +210,24 @@
 </div>
 </article>
 </div>
-<p class="fine" id="exampleNote">This cartoon illustrates both formulas using known camera settings and eight hand-picked points. Benchmark scores use model estimates and verified matches.</p>
 <div class="lab">
 <div><div class="simulation"><img src="benchmark/2-0.webp" alt="Mountain panorama for the overlap demonstration">
 <svg viewBox="0 0 1000 500" aria-hidden="true"><path id="fixed"/><path id="shifted"/></svg></div>
 <div class="legend"><span>Reference</span><span>Prediction</span></div></div>
-<div class="demo"><small>Interactive example</small><h3>Spherical viewport IoU</h3><p>Drag across the panorama or use the slider to move the predicted camera. The score measures the area shared by both views divided by the area covered by either view.</p>
+<div class="demo"><h3>Spherical viewport IoU</h3><p>Drag the orange frame to change the overlap.</p>
 <div class="measure"><div>IoU <output id="iou"></output></div><button id="align">Align views</button></div>
 <label for="yaw">Yaw offset <output id="angle"></output></label>
 <input id="yaw" type="range" min="-115" max="115" step="1" value="32">
-<div class="fine">Illustrative pinhole cameras · 100° horizontal FoV · 16:9</div></div></div>
-<h3 class="metricTitle" id="protocol">Evaluation protocol</h3>
-<div class="metrics">
-<details><summary>Viewpoint agreement <b>VGGT ↑</b></summary><p>Frozen VGGT-1B jointly estimates cameras from the reference and one output. We average the clipped cosines of three angular differences and a fourth term for camera-center distance. A distance of one or more in VGGT scene units gives zero for that term. The three-view ablation estimates all cameras together in a separate run.</p></details>
-<details><summary>Local feature alignment <b>SIFT ↓</b></summary><p>Match up to 5,000 features per grayscale image with a mutual ratio test at 0.75. RANSAC filters outliers at 3 pixels. We average normalized displacement without warping the images. Fewer than eight inliers or an inlier ratio below 25% gives the maximum penalty of 1.</p></details>
-</div>
+</div></div>
 </section>
-<footer><a href="#results">View PanoWeaver results →</a><a href="#benchmark">Back to top ↑</a></footer>
+<footer><a href="#results">PanoWeaver results →</a><a href="#benchmark">Back to top ↑</a></footer>
 <dialog id="lightbox" aria-labelledby="zoomName"><button class="dismiss" aria-label="Close">✕</button><h2 id="zoomName"></h2><div id="zoomContent"></div></dialog>
 </div>
 </main>
 <dialog id="modal" aria-labelledby="dialogTitle"><button class="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button><h2 id="dialogTitle"></h2>
 <div id="abstract"><p>Panoramic cameras capture a complete field of view in a single shot, yet converting such omnidirectional observations into well-composed photographs remains challenging. To address this issue, we introduce generative panoramic reframing, a new photography-oriented task that jointly determines <em>where to look</em> and <em>what the resulting perspective view should look like</em>, supporting both guided reframing based on explicit photographic intent and autonomous reframing without user instructions.</p>
 <p>Then, we propose PanoWeaver, a coupled camera–image generation framework that treats a virtual camera as a framing action and the perspective image as its visual outcome. Built upon a diffusion transformer (DiT) backbone, PanoWeaver jointly generates both through bidirectional interaction, coupling explicit camera parameters with generative visual modeling to learn camera–image correspondence.</p><p>Moreover, we construct the PanoComp Benchmark, which combines human composition annotations for 101,000 images and 5,250 video clips with a unified evaluation framework for generative panoramic reframing. On the PanoComp Benchmark, PanoWeaver achieves superior framing accuracy and competitive aesthetic quality in both guided and autonomous reframing, enabling a practical shoot-first and reframe-later paradigm for 360° photography. We will make the source code, trained models, and dataset publicly available.</p></div>
-<div id="outputs"><div class="pair"><figure><img alt="Projection from predicted camera"><figcaption>Virtual camera render</figcaption></figure><figure><img alt="Image branch result"><figcaption>Generated view</figcaption></figure></div><p class="note">These are precomputed results for the selected panorama. Your adjustments affect only the interactive projection.</p></div>
+<div id="outputs"><div class="pair"><figure><img alt="Projection from predicted camera"><figcaption>Camera render</figcaption></figure><figure><img alt="Image branch result"><figcaption>Generated view</figcaption></figure></div><p class="note">Camera adjustments affect only the live preview.</p></div>
 <div id="comparison" hidden>
 <figure><div class="framed"><img alt="Input panorama"><canvas width="2048" height="1024" aria-hidden="true"></canvas></div><figcaption>Input panorama with predicted frame</figcaption></figure>
 <div class="pair"><figure><img alt="Camera render"><figcaption>Camera render</figcaption></figure><figure><img alt="Generated view"><figcaption>Generated view</figcaption></figure></div>
