@@ -239,6 +239,7 @@ for(const button of viewButtons)button.onclick=()=>{
   else location.hash=hash;
 };
 function syncView(){
+  if(location.hash==='#render-compare')return location.replace('#retouching');
   if(location.hash==='#dataset-video')return location.replace('#video');
   const target=document.getElementById(location.hash.slice(1));
   const benchmark=$('#benchmark').contains(target);

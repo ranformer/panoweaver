@@ -27,19 +27,15 @@
 @media(max-width:385px){#stages{display:grid;grid-template-columns:1fr 1fr;border-radius:14px}}
 
 /* Recorded camera and image predictions */
-#render-compare{scroll-margin-top:36px}
 .framed img{height:auto;border-radius:12px}
 .framed{position:relative;overflow:hidden;border-radius:12px}
 .framed canvas{position:absolute;inset:0;width:100%;height:100%}
 .key{display:flex;gap:20px;color:#525e72;font-size:13px}
 .key span:before{content:'';display:inline-block;vertical-align:middle;width:24px;margin-right:7px;border-top:3px solid #ed8a00}
 .key span+span:before{border-top:3px dashed #009bb8}
-#finishes,#pairStrip{display:grid;gap:10px}
-#finishes button{display:block;font-weight:550;font-size:13px;color:#525e72}
-#finishes img,#pairStrip img{border-radius:7px;aspect-ratio:16/9;margin-bottom:6px;object-fit:cover}
-:is(#finishes,#pairStrip) button[aria-pressed=true] img{outline:2px solid var(--blue);outline-offset:2px}
-:is(#finishes,#pairStrip) button:is(:hover,[aria-pressed=true]){color:var(--blue)}
-:is(#finishes,#pairStrip) button:hover img{filter:brightness(1.1)}
+#pairStrip img{border-radius:7px;aspect-ratio:16/9;object-fit:cover}
+#pairStrip button[aria-pressed=true] img{outline:2px solid var(--blue);outline-offset:2px}
+#pairStrip button:hover img{filter:brightness(1.1)}
 #gallery{--gap:clamp(7px,1vw,14px)}
 #gallery .columns,#gallery button{display:grid;grid-template-columns:1.125fr 1fr 1fr;gap:var(--gap);width:100%;align-items:start}
 #gallery .columns{position:sticky;top:69px;z-index:2;padding:12px 0;background:white;font-weight:600;font-size:15px}
@@ -57,23 +53,14 @@
 #comparison .framed img{aspect-ratio:2}
 #comparison .choices{margin:20px 0 0}
 #comparison figcaption{margin-top:5px}
-#render-compare .pair{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
-#finishes{margin-top:20px;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:start}
-#finishes button{font-size:12px;line-height:1.3}
-@media(max-width:900px){
- #finishes{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
 @media(max-width:650px){
  .key{font-size:11px;gap:10px}
  .key span:before{width:15px;margin-right:4px}
- #finishes{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- #finishes button{font-size:11px}
  #gallery .columns{display:none}
  #gallery button{grid-template-columns:1fr 1fr;font-size:12px}
  #gallery .framed{grid-column:1/-1}
  #gallery .mobile-label{display:block;margin-top:5px}
  #gallery button+button{margin-top:22px}
- #render-compare .pair{gap:10px}
 }
 
 @media(max-width:360px){.key{gap:6px;font-size:10px}}
@@ -129,8 +116,8 @@ header .wrap nav a span{white-space:pre}
 #guided .triple figure:first-child img{aspect-ratio:2}
 #guided figcaption,#matched span{font-weight:600}
 .scene-controls{justify-content:space-between;margin:0 0 12px}
+.scene-controls h2{margin:0}
 .scene-controls div{gap:12px}
-.scene-controls b{font:800 20px Manrope;letter-spacing:-.03em;text-align:left}
 .scene-controls button{border:1px solid #d7deea;width:34px;height:34px;border-radius:50%}
 .scene-controls button:hover{background:#eff4ff;color:var(--blue);border-color:#b5cdff}
 .scene-controls button svg{width:17px;height:17px}
@@ -143,11 +130,9 @@ header .wrap nav a span{white-space:pre}
 #matched button+button span{background:#174ee3ed}
 #matched svg{right:12px;width:28px;height:28px;padding:6px}
 #matched button:hover svg{background:var(--blue)}
-#pairStrip{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;margin:20px 0}
-#pairStrip img{margin:0}
+#pairStrip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin:20px 0}
 #pairSwitch{margin:0 0 16px}
 #inspectPair img{max-height:68vh;object-fit:contain;background:transparent}
-#render-compare{border-top:1px solid var(--line);margin-top:36px;padding-top:36px}
 @media(min-width:1101px) and (max-width:1320px){
  header .wrap{gap:16px}
  header .wrap nav{gap:16px}
@@ -169,12 +154,10 @@ header .wrap nav a span{white-space:pre}
  #guided .triple figure:first-child{grid-column:1/-1;max-width:none;width:100%}
  #guided figcaption{font-size:12px}
  #guided .choices{gap:6px}
- #matched{gap:10px}
+ #matched{grid-template-columns:1fr 1fr;gap:10px}
  #retouching{padding-top:32px}
- #retouching>p:first-of-type{margin-bottom:18px}
  #retouching .scene-controls{margin-bottom:9px}
  #pairStrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
- .scene-controls b{font-size:16px}
  .scene-controls div{gap:7px;flex:none}
  .scene-controls button{width:30px;height:30px}
  #matched span,#matched svg{top:8px}
@@ -183,11 +166,11 @@ header .wrap nav a span{white-space:pre}
 }
 @media(max-width:480px){
  header .wrap nav{font-size:12px}
- #retouching>p:first-of-type{font-size:14px;line-height:1.6}
  .resources{gap:8px}
  #read{font-size:12px;padding:5px 8px}
  #read svg{display:none}
- #matched{grid-template-columns:1fr}
+ .scene-controls h2{font-size:clamp(24px,7vw,32px)}
+ #matched span,#matched button+button span{position:static;display:block;background:none;color:inherit;padding:5px 0 0}
+ #matched svg{width:20px;height:20px;padding:4px}
 }
-@media(min-width:481px) and (max-width:740px){#matched{grid-template-columns:1fr 1fr}}
 @media(max-width:360px){header .wrap nav{font-size:11px}.brand{font-size:15px;gap:2px}.brand .logo{width:23px}.resources{gap:6px}}

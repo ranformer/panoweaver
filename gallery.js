@@ -54,46 +54,39 @@
     window.scrollBy({top:anchor.getBoundingClientRect().top-top,behavior:'instant'});
   };
 
-  // The two runs use the same panorama, prompt, seed and ten-step schedule.
   const matched=[
-    [236,'Motorcycle on the track'],[569,'At the café'],[970,'River rafting'],
-    [31,'City football pitch'],[504,'Above the hillside'],[751,'Guitar practice'],
-    [284,'Powered paragliding'],[813,'Street interview']
+    ...[6,4,2,0].map(i=>['media/finish'+i+'.jpeg','media/finish'+(i+1)+'.jpeg']),
+    ...[383,604,595,204,908,236,404,109].map(id=>[photo('r'+id,'vc'),photo('r'+id,'gen')])
   ];
   const pairStrip=$('#pairStrip');
   let pairIndex=0;
   function pickPair(i){
     pairIndex=(i+matched.length)%matched.length;
-    const [id,name]=matched[pairIndex];
-    $('#pairName').textContent=name;
     $('#pairCount').textContent=(pairIndex+1)+' / '+matched.length;
     all('#matched img').forEach((img,k)=>{
-      img.src=photo('r'+id,k?'gen':'base');
-      img.alt=name+(k?' after fine-tuning':' before fine-tuning');
+      img.src=matched[pairIndex][k];
+      img.alt='Example '+(pairIndex+1);
     });
     all('#pairStrip button').forEach((b,k)=>b.setAttribute('aria-pressed',k===pairIndex));
   }
-  matched.forEach(([id,name],i)=>{
+  matched.forEach(([,src],i)=>{
     const b=document.createElement('button');
-    b.innerHTML='<img loading="lazy" alt="" src="'+photo('r'+id,'gen')+'">';
-    b.setAttribute('aria-label',name);
-    b.title=name;
+    b.innerHTML='<img loading="lazy" alt="" src="'+src+'">';
+    b.setAttribute('aria-label','Example '+(i+1));
     b.onclick=()=>pickPair(i);
     pairStrip.append(b);
   });
   $('#prevPair').onclick=()=>pickPair(pairIndex-1);
   $('#nextPair').onclick=()=>pickPair(pairIndex+1);
   pickPair(0);
-  for(const strip of [pairStrip,$('#finishes')]){
-    strip.addEventListener('keydown',e=>{
-      if(e.key!=='ArrowLeft' && e.key!=='ArrowRight')return;
-      const buttons=[...strip.children];
-      const i=buttons.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1);
-      const next=buttons[(i+buttons.length)%buttons.length];
-      next.focus({preventScroll:true});
-      next.click();
-    });
-  }
+  pairStrip.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowLeft' && e.key!=='ArrowRight')return;
+    const buttons=[...pairStrip.children];
+    const i=buttons.indexOf(e.target)+(e.key==='ArrowLeft'?-1:1);
+    const next=buttons[(i+buttons.length)%buttons.length];
+    next.focus({preventScroll:true});
+    next.click();
+  });
   const switches=all('#pairSwitch button');
   bindChoices('#pairSwitch',i=>{
     const src=all('#matched img')[i],target=$('#inspectPair img');
@@ -102,31 +95,11 @@
   });
   all('#matched button').forEach((b,i)=>b.onclick=()=>{
     switches[i].click();
-    show('inspectPair',$('#pairName').textContent);
+    show('inspectPair',$('#pairCount').textContent);
   });
   modal.addEventListener('keydown',e=>{
     if($('#inspectPair').hidden)return;
     if(e.key==='ArrowLeft')switches[0].click();
     if(e.key==='ArrowRight')switches[1].click();
-  });
-
-  const finishes=['Mountain lake','Snow','Alpine trail','Paragliding'].map((name,i)=>
-    [name,'media/finish'+(6-2*i)+'.jpeg','media/finish'+(7-2*i)+'.jpeg']);
-  for(const [name,id] of Object.entries(retouched)){
-    finishes.push([name,photo('r'+id,'vc'),photo('r'+id,'gen')]);
-  }
-  finishes.forEach(([name,,src],i)=>{
-    const b=document.createElement('button');
-    b.setAttribute('aria-pressed',i===0);
-    b.innerHTML='<img loading="lazy" alt="" src="'+src+'"><span></span>';
-    b.lastChild.textContent=name;
-    $('#finishes').append(b);
-  });
-  bindChoices('#finishes',i=>{
-    const [name,vc,gen]=finishes[i];
-    all('#render-compare .pair img').forEach((img,k)=>{
-      img.src=k?gen:vc;
-      img.alt=name+(k?' after retouching':' camera render');
-    });
   });
 }
