@@ -226,15 +226,6 @@ bindChoices('#prompts',i=>{
   $('#gen').src='media/focus'+(2*i)+'.png';
   $('#vc').src='media/focus'+(2*i+1)+'.png';
 });
-function setDivider(value){
-  const wipe=$('#wipe');
-  wipe.style.setProperty('--cut',value+'%');
-  const [before,after]=all('#wipe span');
-  const split=wipe.clientWidth*value/100;
-  before.style.visibility=split<before.offsetWidth+14?'hidden':'visible';
-  after.style.visibility=wipe.clientWidth-split<after.offsetWidth+14?'hidden':'visible';
-}
-$('#wipe input').oninput=e=>setDivider(e.target.valueAsNumber);
 function mark(){
   const links=all('nav:not([hidden]) a');
   const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<145).pop()||links[0];
@@ -258,13 +249,12 @@ function syncView(){
     for(const button of viewButtons)button.setAttribute('aria-pressed',!document.getElementById(button.getAttribute('aria-controls')).hidden);
     document.title=benchmark?'PanoComp Benchmark · PanoWeaver':paperTitle;
     $('#movie').pause();
-    if(!benchmark)setDivider($('#wipe input').valueAsNumber);
     (target||document.body).scrollIntoView({behavior:'instant'});
   }
   mark();
 }
 window.addEventListener('hashchange',syncView);
-window.addEventListener('resize',()=>{mark();setDivider($('#wipe input').valueAsNumber)});
+window.addEventListener('resize',mark);
 window.addEventListener('scroll',mark,{passive:true});
 syncView();
 

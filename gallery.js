@@ -124,11 +124,9 @@
   });
   bindChoices('#finishes',i=>{
     const [name,vc,gen]=finishes[i];
-    all('#wipe img').forEach((img,k)=>{
+    all('#render-compare .pair img').forEach((img,k)=>{
       img.src=k?gen:vc;
       img.alt=name+(k?' after retouching':' camera render');
     });
-    $('#wipe input').value=50;
-    setDivider(50);
   });
 }

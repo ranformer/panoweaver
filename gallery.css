@@ -57,16 +57,11 @@
 #comparison .framed img{aspect-ratio:2}
 #comparison .choices{margin:20px 0 0}
 #comparison figcaption{margin-top:5px}
-.wipe-stage{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);align-items:center;gap:24px}
-#finishes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
-#finishes button{font-size:11px;line-height:1.3}
-#wipe{width:100%}
-#wipe{aspect-ratio:16/9}
-#wipe img{height:100%;object-fit:cover}
+#render-compare .pair{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+#finishes{margin-top:20px;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:start}
+#finishes button{font-size:12px;line-height:1.3}
 @media(max-width:900px){
-
- .wipe-stage{display:block}
- #finishes{margin-top:20px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #finishes{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:650px){
  .key{font-size:11px;gap:10px}
@@ -78,7 +73,7 @@
  #gallery .framed{grid-column:1/-1}
  #gallery .mobile-label{display:block;margin-top:5px}
  #gallery button+button{margin-top:22px}
- #wipe span{font-size:11px;padding:3px 8px}
+ #render-compare .pair{gap:10px}
 }
 
 @media(max-width:360px){.key{gap:6px;font-size:10px}}

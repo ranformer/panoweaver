@@ -5,7 +5,7 @@
 <title>PanoWeaver: Generative Virtual Camera for Panoramic Reframing</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23245af5' stroke-width='2.3'%3E%3Cellipse id='r' cx='20' cy='20' rx='18' ry='8'/%3E%3Cuse href='%23r' transform='rotate(32 20 20)'/%3E%3Cuse href='%23r' transform='rotate(-32 20 20)'/%3E%3Cuse href='%23r' transform='rotate(64 20 20)'/%3E%3C/svg%3E">
 <meta name="description" content="Explore how PanoWeaver jointly predicts a virtual camera and generates a perspective photograph from a panorama.">
-<link rel="stylesheet" href="style.css?v=15"><link rel="stylesheet" href="gallery.css?v=18"><script defer src="app.js?v=18"></script><script defer src="gallery/data.js?v=18"></script><script defer src="gallery.js?v=18"></script><script defer src="player.js"></script>
+<link rel="stylesheet" href="style.css?v=16"><link rel="stylesheet" href="gallery.css?v=19"><script defer src="app.js?v=19"></script><script defer src="gallery/data.js?v=18"></script><script defer src="gallery.js?v=19"></script><script defer src="player.js"></script>
 <link rel="stylesheet" href="benchmark.css?v=17">
 <script defer src="benchmark/geometry.js"></script><script defer src="benchmark.js?v=17"></script>
 </head>
@@ -100,10 +100,11 @@
 </div>
 <div id="pairStrip" role="group" aria-label="Compare generated photographs by scene"></div>
 <div id="render-compare" role="group" aria-label="Compare camera render and retouched image">
-<div class="wipe-stage">
-<div id="wipe"><img src="media/finish6.jpeg" loading="lazy" alt="Virtual camera projection"><img src="media/finish7.jpeg" loading="lazy" alt="Generated retouched photograph"><span>Camera render</span><span>Retouched image</span><i>↔</i><input type="range" min="0" max="100" value="50" aria-label="Position of comparison divider"></div>
-<div id="finishes" role="group" aria-label="Choose a retouching example"></div>
+<div class="pair">
+<figure><img src="media/finish6.jpeg" loading="lazy" alt="Virtual camera projection"><figcaption>Camera render</figcaption></figure>
+<figure><img src="media/finish7.jpeg" loading="lazy" alt="Generated retouched photograph"><figcaption>Retouched image</figcaption></figure>
 </div>
+<div id="finishes" role="group" aria-label="Choose a retouching example"></div>
 </div>
 </section>
 <section id="method"><h2>Method</h2>
